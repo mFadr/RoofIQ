@@ -11,7 +11,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# rasterio / opencv-headless / shapely / pyproj ship manylinux wheels with their native libs
+# rasterio / opencv-headless / shapely / pyproj ship manylinux wheels with their native libs,
+# except libexpat (needed by rasterio's GDAL), which newer slim base images no longer include
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
