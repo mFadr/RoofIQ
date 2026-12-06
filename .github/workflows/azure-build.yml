@@ -1,0 +1,47 @@
+# Builds the Docker image and pushes it to Azure Container Registry.
+# Needed because ACR Tasks (`az acr build`) are not allowed on Azure for Students subscriptions.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   ACR_LOGIN_SERVER  e.g. roofiqacr35041.azurecr.io
+#   ACR_USERNAME      from: az acr credential show --name <acr> --query username -o tsv
+#   ACR_PASSWORD      from: az acr credential show --name <acr> --query "passwords[0].value" -o tsv
+#
+# Produces <ACR_LOGIN_SERVER>/roofiq:<commit sha> and <ACR_LOGIN_SERVER>/roofiq:latest
+
+name: Build image for Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.ACR_LOGIN_SERVER }}/roofiq:${{ github.sha }}
+            ${{ secrets.ACR_LOGIN_SERVER }}/roofiq:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Show image tag
+        run: |
+          echo "Pushed tags: roofiq:${{ github.sha }} and roofiq:latest"
+          echo "Deploy with: az containerapp update --name roofiq --resource-group roofiq-rg --image <your-acr>.azurecr.io/roofiq:${{ github.sha }}"
