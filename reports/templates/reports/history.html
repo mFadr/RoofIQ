@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Moje analýzy – RoofIQ{% endblock %}
+{% block content %}
+<div class="container-xl pt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Moje analýzy</h1>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-success rounded-pill px-3"><i class="bi bi-plus-lg me-1"></i>Nová analýza</a>
+  </div>
+  <div class="riq-card">
+    <div class="riq-card-body">
+      {% if analyses %}
+      <div class="table-responsive">
+        <table class="table riq-table align-middle mb-0">
+          <thead><tr><th>Budova</th><th class="text-end">Skóre</th><th class="text-end">Výkon</th><th class="text-end">Výroba</th><th>Vytvořeno</th><th></th></tr></thead>
+          <tbody>
+          {% for a in analyses %}
+            <tr>
+              <td><a href="{{ a.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ a.building }}</a>
+                {% if a.is_demo %}<span class="riq-badge-demo ms-1">DEMO</span>{% endif %}</td>
+              <td class="text-end fw-bold">{{ a.roof_score }}/100</td>
+              <td class="text-end">{{ a.installed_kwp|floatformat:1 }} kWp</td>
+              <td class="text-end">{{ a.annual_kwh|floatformat:0 }} kWh</td>
+              <td class="small riq-muted">{{ a.created_at|date:"j. n. Y H:i" }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'reports:pdf' a.public_id %}" class="btn btn-sm btn-light rounded-pill" title="PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                <form method="post" action="{% url 'reports:delete' a.public_id %}" class="d-inline" onsubmit="return confirm('Smazat analýzu?')">{% csrf_token %}
+                  <button class="btn btn-sm btn-light rounded-pill text-danger" title="Smazat"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 riq-muted"><i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>Zatím nemáte žádné uložené analýzy.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

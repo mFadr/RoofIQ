@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<section class="riq-hero pb-4">
+  <div class="container-xl pt-4 pt-lg-5">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5 riq-fade">
+        <div class="riq-eyebrow mb-2"><i class="bi bi-sun me-1"></i>AI Solar Potential Analyzer</div>
+        <h1 class="mb-3">Zjistěte, kolik slunce<br>umí vaše střecha.</h1>
+        <p class="lead mb-4">RoofIQ najde budovu v RÚIAN, z výškového modelu povrchu ČÚZK rozpozná jednotlivé střešní plochy,
+          spočítá jejich sklon, orientaci a zastínění a s daty PVGIS odhadne výkon a výrobu fotovoltaiky.</p>
+
+        <form id="searchForm" class="riq-search mb-3" autocomplete="off" role="search">
+          <i class="bi bi-geo-alt"></i>
+          <input id="q" class="form-control" type="search" placeholder="Adresa, ulice nebo obec – např. Náměstí Míru 10, Praha"
+                 aria-label="Vyhledat adresu" aria-autocomplete="list" aria-controls="suggest">
+          <div id="suggest" class="riq-suggest d-none" role="listbox"></div>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <span class="small riq-muted me-1 align-self-center">Zkuste:</span>
+          <button type="button" class="riq-chip" data-q="Praha, Vinohrady">Praha, Vinohrady</button>
+          <button type="button" class="riq-chip" data-q="Liberec">Liberec</button>
+          <button type="button" class="riq-chip" data-q="Brno">Brno</button>
+          <button type="button" class="riq-chip" data-q="Náměstí Míru 10, Praha">Náměstí Míru 10, Praha</button>
+        </div>
+
+        <div id="buildingCard" class="riq-card riq-building p-3 mb-3 d-none riq-fade">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="riq-eyebrow">Vybraná budova</div>
+              <div id="bAddress" class="fw-semibold mt-1"></div>
+            </div>
+            <button type="button" class="btn-close" id="bClear" aria-label="Zrušit výběr"></button>
+          </div>
+          <dl id="bAttrs" class="riq-kv mt-2 mb-0"></dl>
+        </div>
+        <div id="msg" class="alert d-none riq-alert small" role="alert"></div>
+
+        <div class="d-grid d-sm-flex gap-2">
+          <button id="analyzeBtn" class="btn btn-success btn-lg rounded-4 px-4" type="button" disabled>
+            <i class="bi bi-lightning-charge-fill me-1"></i>Analyzovat střechu
+          </button>
+          <button id="drawBtn" class="btn btn-outline-success btn-lg rounded-4" type="button" title="Zakreslit oblast střechy ručně">
+            <i class="bi bi-bounding-box-circles me-1"></i>Ruční výběr
+          </button>
+        </div>
+        <p class="small riq-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Vyhledejte adresu nebo přibližte mapu a klikněte na budovu.
+          Výsledky jsou orientační.</p>
+      </div>
+
+      <div class="col-lg-7 riq-fade riq-fade-2">
+        <div class="riq-card p-2">
+          <div class="riq-map-wrap">
+            <div id="map" class="riq-map" aria-label="Mapa České republiky"></div>
+            <div id="mapHint" class="riq-map-hint">Přibližte mapu a klikněte na budovu</div>
+            <div id="drawToolbar" class="riq-map-toolbar d-none">
+              <button id="drawFinish" class="btn btn-sm btn-success rounded-pill" type="button"><i class="bi bi-check2 me-1"></i>Dokončit oblast</button>
+              <button id="drawUndo" class="btn btn-sm btn-light rounded-pill" type="button"><i class="bi bi-arrow-counterclockwise me-1"></i>Zpět</button>
+              <button id="drawCancel" class="btn btn-sm btn-light rounded-pill" type="button">Zrušit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container-xl mt-4">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="riq-card h-100">
+        <div class="riq-card-header"><h2 class="riq-card-title">Jak RoofIQ funguje</h2></div>
+        <div class="riq-card-body d-grid gap-3">
+          <div class="riq-step"><div class="riq-step-num">1</div><div><div class="fw-semibold">Budova z RÚIAN</div>
+            <div class="small riq-muted">Půdorys stavebního objektu, adresa a parcela z registru ČÚZK.</div></div></div>
+          <div class="riq-step"><div class="riq-step-num">2</div><div><div class="fw-semibold">Střešní plochy z DMP OK</div>
+            <div class="small riq-muted">Segmentace výškového modelu povrchu (0,5 m) – sklon, orientace, výšky.</div></div></div>
+          <div class="riq-step"><div class="riq-step-num">3</div><div><div class="fw-semibold">Zastínění a výroba</div>
+            <div class="small riq-muted">Horizont z okolní zástavby a vegetace, panely, výroba z PVGIS.</div></div></div>
+          <div class="riq-step"><div class="riq-step-num">4</div><div><div class="fw-semibold">Vysvětlení a AI asistent</div>
+            <div class="small riq-muted">RoofIQ Score, doporučení segmentů a odpovědi nad vypočtenými daty.</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="riq-card h-100">
+        <div class="riq-card-header">
+          <h2 class="riq-card-title">Poslední analýzy</h2>
+          {% if user.is_authenticated %}<a href="{% url 'reports:history' %}" class="small">Všechny</a>{% endif %}
+        </div>
+        <div class="riq-card-body">
+          {% if recent %}
+          <div class="row g-3">
+            {% for a in recent %}
+            <div class="col-md-6">
+              <a href="{{ a.get_absolute_url }}" class="riq-card riq-recent p-3 d-flex gap-3 align-items-center">
+                <div class="riq-mini-score" data-score="{{ a.roof_score }}">{{ a.roof_score }}</div>
+                <div class="min-w-0">
+                  <div class="fw-semibold text-truncate" style="max-width: 240px">{{ a.building }}</div>
+                  <div class="small riq-muted">{{ a.installed_kwp|floatformat:1 }} kWp · {{ a.annual_kwh|floatformat:0 }} kWh/rok
+                    {% if a.is_demo %}<span class="riq-badge-demo ms-1">DEMO</span>{% endif %}</div>
+                  <div class="small riq-muted">{{ a.created_at|date:"j. n. Y H:i" }}</div>
+                </div>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-4 riq-muted">
+            <i class="bi bi-house-gear fs-1 d-block mb-2 opacity-50"></i>
+            Zatím žádné analýzy. Vyhledejte budovu a spusťte první analýzu.
+            {% if not user.is_authenticated %}<div class="small mt-2"><a href="{% url 'accounts:signup' %}">Zaregistrujte se</a>, abyste si analýzy uložili natrvalo.</div>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="loading" class="riq-loading" aria-live="polite">
+  <div class="riq-card riq-loading-card">
+    <div class="riq-sunspin"></div>
+    <div class="fw-bold fs-5">Analyzuji střechu…</div>
+    <div class="small riq-muted">Obvykle to trvá 5–30 sekund.</div>
+    <ul class="riq-loading-steps" id="loadingSteps">
+      <li>Načítám půdorys budovy z RÚIAN</li>
+      <li>Stahuji výšková data DMP OK a DMR 5G</li>
+      <li>Segmentuji střešní plochy</li>
+      <li>Počítám horizont a zastínění</li>
+      <li>Rozmisťuji panely a volám PVGIS</li>
+    </ul>
+  </div>
+</div>
+{{ ORTOFOTO_TILES|json_script:"ortoTiles" }}
+{{ KM_WMS|json_script:"kmWms" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'core/js/dashboard.js' %}"></script>
+{% endblock %}

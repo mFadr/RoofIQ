@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Přihlášení – RoofIQ{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="riq-card riq-auth p-4 p-md-5 riq-fade">
+    <h1 class="h4 fw-bold mb-1">Přihlášení</h1>
+    <p class="small riq-muted mb-4">Analýzy provedené před přihlášením se uloží do vašeho účtu.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger riq-alert small">Neplatné uživatelské jméno nebo heslo.</div>{% endif %}
+      <div class="mb-3"><label class="form-label small" for="id_username">Uživatelské jméno</label>
+        <input class="form-control" id="id_username" name="username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}"></div>
+      <div class="mb-4"><label class="form-label small" for="id_password">Heslo</label>
+        <input class="form-control" id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-success w-100 rounded-pill py-2">Přihlásit se</button>
+    </form>
+    <p class="small text-center mt-4 mb-0">Nemáte účet? <a href="{% url 'accounts:signup' %}">Zaregistrujte se</a></p>
+  </div>
+</div>
+{% endblock %}

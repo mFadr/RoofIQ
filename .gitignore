@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+.cache/
+media/
+staticfiles/
+.venv/
+venv/
+.claude/settings.local.json
+.idea/

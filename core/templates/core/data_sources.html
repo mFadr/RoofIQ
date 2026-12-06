@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Data a metodika – RoofIQ{% endblock %}
+{% block content %}
+<div class="container-xl pt-4" style="max-width: 980px">
+  <div class="riq-eyebrow">Transparentnost</div>
+  <h1 class="h2 fw-bold mb-3">Data a metodika</h1>
+  <p class="riq-muted">RoofIQ kombinuje veřejná data ČÚZK a Evropské komise. Níže je popsáno, odkud data pocházejí,
+    jak se s nimi počítá a kde jsou hranice přesnosti.</p>
+
+  <div class="riq-card mb-4"><div class="riq-card-body">
+    <h2 class="h5 fw-bold">Datové zdroje</h2>
+    <div class="table-responsive">
+    <table class="table riq-table mb-0">
+      <thead><tr><th>Zdroj</th><th>Služba</th><th>Použití v RoofIQ</th></tr></thead>
+      <tbody>
+        <tr><td class="fw-semibold">RÚIAN (ČÚZK)</td><td class="small">ArcGIS REST MapServer – vrstvy Stavební objekt, Adresní místo, Parcela, Katastrální území (EPSG:5514)</td>
+          <td class="small">Půdorys budovy, adresa, parcela, počet podlaží, okolní budovy pro analýzu stínění.</td></tr>
+        <tr><td class="fw-semibold">DMP OK (ČÚZK)</td><td class="small">ImageServer <code>exportImage</code>, Float32 GeoTIFF, rastr 0,5 m</td>
+          <td class="small">Hlavní výškový zdroj – segmentace střešních ploch, sklon, orientace, horizont zastínění. Zahrnuje budovy i vegetaci.</td></tr>
+        <tr><td class="fw-semibold">DMR 5G (ČÚZK)</td><td class="small">ImageServer <code>exportImage</code>, Float32 GeoTIFF, rastr 2 m</td>
+          <td class="small">Terén – nadmořská výška okolí a výška budovy nad terénem.</td></tr>
+        <tr><td class="fw-semibold">Ortofoto ČR (ČÚZK)</td><td class="small">Dlaždicová služba ORTOFOTO_WM (Web Mercator), export ORTOFOTO</td>
+          <td class="small">Mapový podklad a obrázek v PDF reportu. WMS/dlaždice jsou obrazy, nikoli analytická data.</td></tr>
+        <tr><td class="fw-semibold">Katastrální mapa (ČÚZK)</td><td class="small">WMS <code>local-km-wms.asp</code>, vrstva KN</td>
+          <td class="small">Volitelná vrstva hranic parcel v mapě.</td></tr>
+        <tr><td class="fw-semibold">PVGIS 5.3 (EK, JRC)</td><td class="small">REST API <code>PVcalc</code></td>
+          <td class="small">Roční a měsíční výroba pro každý vhodný segment; předává se i horizont spočtený z DMP OK.</td></tr>
+        <tr><td class="fw-semibold">OpenStreetMap Nominatim</td><td class="small">Geokódování volného textu</td>
+          <td class="small">Převod adresy na souřadnice (ČÚZK veřejné fulltextové geokódování neposkytuje); budova se poté dohledá v RÚIAN.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div></div>
+
+  <div class="riq-card mb-4"><div class="riq-card-body">
+    <h2 class="h5 fw-bold">Postup výpočtu</h2>
+    <ol class="small mb-0">
+      <li class="mb-2"><b>Segmentace střechy.</b> Půdorys z RÚIAN se rasterizuje do mřížky DMP OK (0,5 m) a o ~1 m zmenší, aby se vyloučily fasády.
+        Z vyhlazeného modelu povrchu se spočítá sklon a orientace každého pixelu, pixely se rozdělí na ploché (&lt; 10°) a 8 orientačních sektorů,
+        šum se odstraní modálním filtrem a morfologickým otevřením (OpenCV) a souvislé oblasti tvoří střešní segmenty. Pro každý segment se
+        metodou nejmenších čtverců proloží rovina – z ní plyne sklon, azimut a RMSE (míra spolehlivosti).</li>
+      <li class="mb-2"><b>Zastínění.</b> Z několika bodů segmentu se v 36 směrech (po 10°) až do 60 m hledá nejvyšší úhel překážky v DMP OK.
+        Překážka uvnitř půdorysu budovy z RÚIAN se počítá jako „budova“, jinak jako „vegetace a jiné objekty“. Ztráta se odhaduje porovnáním
+        ozáření s horizontem a bez něj (poloha Slunce pro reprezentativní dny všech měsíců).</li>
+      <li class="mb-2"><b>Panely.</b> Využitelná plocha = segment zmenšený o bezpečnostní odstup. Na šikmých střechách se panely skládají v rovině
+        střechy (na výšku i na šířku, více posunů mřížky), na plochých v jižně orientovaných řadách se sklonem a rozestupem.</li>
+      <li class="mb-2"><b>RoofIQ Score.</b> Skóre segmentu = 100 × (0,45 · ozáření + 0,25 · zastínění + 0,20 · plocha + 0,10 · vhodnost sklonu).
+        Váhy jsou konfigurovatelné v <code>settings.ROOFIQ["SCORE_WEIGHTS"]</code>. Skóre střechy je průměr skóre segmentů vážený jejich plochou.</li>
+      <li><b>Výroba.</b> Pro segmenty se skóre nad prahem a ozářením ≥ 70 % optima se volá PVGIS (sklon, azimut, výkon, ztráty, horizont).
+        Pokud PVGIS není dostupné, použije se zjednodušený model RoofIQ a výsledek je označen jako DEMONSTRAČNÍ.</li>
+    </ol>
+  </div></div>
+
+  <div class="riq-card mb-4"><div class="riq-card-body">
+    <h2 class="h5 fw-bold">Známá omezení</h2>
+    <ul class="small mb-0">
+      <li>DMP OK vzniká obrazovou korelací leteckých snímků – na hladkých či stinných střechách může být zašuměný; zachycuje stav k datu snímkování
+        (nové stavby nebo změny střech nemusí být obsaženy).</li>
+      <li>Objekty menší než ~0,5–1 m (střešní okna, menší komíny, antény) nejsou spolehlivě rozpoznány.</li>
+      <li>Vegetace je zachycena ve stavu v době snímkování; analýza horizontu sahá jen do 60 m.</li>
+      <li>Model nezná nosnost konstrukce, krytinu, požární odstupy, památkovou ochranu ani kapacitu připojení k síti.</li>
+      <li>RoofIQ Score je orientační index, nikoli validovaná pravděpodobnost nebo účinnost instalace.</li>
+    </ul>
+  </div></div>
+
+  <div class="riq-card"><div class="riq-card-body small">
+    <h2 class="h5 fw-bold">Licence</h2>
+    Data ČÚZK jsou poskytována jako otevřená data pod licencí CC BY 4.0 (uveďte zdroj „© ČÚZK“).
+    PVGIS © Evropská unie, opakované použití podle rozhodnutí Komise 2011/833/EU.
+    Geokódování: data © přispěvatelé OpenStreetMap (ODbL), služba Nominatim – max. 1 požadavek/s, výsledky se ukládají do cache.
+  </div></div>
+</div>
+{% endblock %}

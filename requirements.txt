@@ -1,0 +1,29 @@
+# --- Web ---
+Django>=5.2,<6.0
+djangorestframework>=3.15
+python-dotenv>=1.0
+requests>=2.31
+gunicorn>=22.0
+whitenoise>=6.6
+
+# --- GIS a zpracování dat ---
+numpy>=1.26
+scipy>=1.11
+shapely>=2.0
+pyproj>=3.6
+rasterio>=1.3          # obsahuje vlastní GDAL (wheel) – není nutná systémová instalace GDAL
+
+# --- Computer vision / AI ---
+opencv-python-headless>=4.8
+anthropic>=0.70        # volitelné – LLM vrstva (AI_PROVIDER=anthropic)
+openai>=1.40           # volitelné – LLM vrstva (AI_PROVIDER=openai)
+
+# --- Reporty ---
+reportlab>=4.0
+
+# --- Volitelné: PostgreSQL / PostGIS ---
+psycopg2-binary>=2.9   # PostgreSQL / Cloud SQL (DATABASE_ENGINE=postgresql)
+# GeoPandas je užitečná pro dávkové zpracování exportů ČÚZK, aplikace ji za běhu nepotřebuje:
+# geopandas>=0.14
+# PyTorch je potřeba jen pro budoucí neuronový segmentační model (viz roof_analysis/segmenters.py):
+# torch>=2.2
