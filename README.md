@@ -1,4 +1,4 @@
-# ☀️ RoofIQ – AI Solar Potential Analyzer
+# ☀️ Roof-IQ – AI Solar Potential Analyzer
 
 Webová aplikace (postavená na frameworku Django), která pro libovolnou budovu v ČR najde půdorys v registru **RÚIAN**, z digitálního modelu povrchu **DMP OK** (ČÚZK) rozpozná jednotlivé střešní plochy, spočítá jejich sklon, orientaci a zastínění, navrhne optimální rozmístění solárních panelů a pomocí nástroje **PVGIS** (EK, JRC) odhadne instalovaný výkon a roční výrobu elektřiny.
 
