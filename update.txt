@@ -1,0 +1,205 @@
+The build is still not working, here is the building and deoploying failed log:
+
+starting build "349449d3-9920-469e-9761-b4832265dfd0" using release legacy
+FETCHSOURCE
+From https://github.com/mFadr/RoofIQ
+ * branch            3479b092b53405513b64f97283ef5606594f81a9 -> FETCH_HEAD
+HEAD is now at 3479b09 Fix Cloud Run startup: no crash without DJANGO_SECRET_KEY, 1 gunicorn worker
+GitCommit:
+3479b092b53405513b64f97283ef5606594f81a9
+BUILD
+Starting Step #0 - "Pull"
+Step #0 - "Pull": Already have image (with digest): gcr.io/cloud-builders/docker
+Step #0 - "Pull": latest: Pulling from flightstorage-447416/cloud-run-source-deploy/mfadr-roofiq/roof-iq
+Step #0 - "Pull": 83a14706aa6d: Pulling fs layer
+Step #0 - "Pull": 30cf67d7101c: Pulling fs layer
+Step #0 - "Pull": e3e428093f5e: Pulling fs layer
+Step #0 - "Pull": 286d8c291daa: Pulling fs layer
+Step #0 - "Pull": 3fb2d1ae2e99: Pulling fs layer
+Step #0 - "Pull": 20ca2f35ad79: Pulling fs layer
+Step #0 - "Pull": 16cb58a9b002: Pulling fs layer
+Step #0 - "Pull": 89578079c05b: Pulling fs layer
+Step #0 - "Pull": e4adfa14af37: Pulling fs layer
+Step #0 - "Pull": 65b03722e5af: Pulling fs layer
+Step #0 - "Pull": 16cb58a9b002: Waiting
+Step #0 - "Pull": 89578079c05b: Waiting
+Step #0 - "Pull": e4adfa14af37: Waiting
+Step #0 - "Pull": 65b03722e5af: Waiting
+Step #0 - "Pull": 3fb2d1ae2e99: Verifying Checksum
+Step #0 - "Pull": 3fb2d1ae2e99: Download complete
+Step #0 - "Pull": 286d8c291daa: Verifying Checksum
+Step #0 - "Pull": 286d8c291daa: Download complete
+Step #0 - "Pull": 20ca2f35ad79: Verifying Checksum
+Step #0 - "Pull": 20ca2f35ad79: Download complete
+Step #0 - "Pull": 30cf67d7101c: Verifying Checksum
+Step #0 - "Pull": 30cf67d7101c: Download complete
+Step #0 - "Pull": e3e428093f5e: Verifying Checksum
+Step #0 - "Pull": e3e428093f5e: Download complete
+Step #0 - "Pull": 89578079c05b: Verifying Checksum
+Step #0 - "Pull": 89578079c05b: Download complete
+Step #0 - "Pull": 65b03722e5af: Verifying Checksum
+Step #0 - "Pull": 65b03722e5af: Download complete
+Step #0 - "Pull": e4adfa14af37: Verifying Checksum
+Step #0 - "Pull": e4adfa14af37: Download complete
+Step #0 - "Pull": 83a14706aa6d: Verifying Checksum
+Step #0 - "Pull": 83a14706aa6d: Download complete
+Step #0 - "Pull": 83a14706aa6d: Pull complete
+Step #0 - "Pull": 30cf67d7101c: Pull complete
+Step #0 - "Pull": 16cb58a9b002: Verifying Checksum
+Step #0 - "Pull": 16cb58a9b002: Download complete
+Step #0 - "Pull": e3e428093f5e: Pull complete
+Step #0 - "Pull": 286d8c291daa: Pull complete
+Step #0 - "Pull": 3fb2d1ae2e99: Pull complete
+Step #0 - "Pull": 20ca2f35ad79: Pull complete
+Step #0 - "Pull": 16cb58a9b002: Pull complete
+Step #0 - "Pull": 89578079c05b: Pull complete
+Step #0 - "Pull": e4adfa14af37: Pull complete
+Step #0 - "Pull": 65b03722e5af: Pull complete
+Step #0 - "Pull": Digest: sha256:8d44c1043ddfab60b519f5ceb131188bcd28f006328bddc5069b280ff1eb7b5f
+Step #0 - "Pull": Status: Downloaded newer image for europe-central2-docker.pkg.dev/flightstorage-447416/cloud-run-source-deploy/mfadr-roofiq/roof-iq:latest
+Step #0 - "Pull": europe-central2-docker.pkg.dev/flightstorage-447416/cloud-run-source-deploy/mfadr-roofiq/roof-iq:latest
+Finished Step #0 - "Pull"
+Starting Step #1 - "Build"
+Step #1 - "Build": Already have image (with digest): gcr.io/cloud-builders/docker
+Step #1 - "Build": Sending build context to Docker daemon  310.8kB
+Step #1 - "Build": Step 1/12 : FROM python:3.12-slim
+Step #1 - "Build": 3.12-slim: Pulling from library/python
+Step #1 - "Build": 40748add9f4f: Pulling fs layer
+Step #1 - "Build": 30cf67d7101c: Pulling fs layer
+Step #1 - "Build": e3e428093f5e: Pulling fs layer
+Step #1 - "Build": 286d8c291daa: Pulling fs layer
+Step #1 - "Build": 286d8c291daa: Verifying Checksum
+Step #1 - "Build": 286d8c291daa: Download complete
+Step #1 - "Build": 30cf67d7101c: Verifying Checksum
+Step #1 - "Build": 30cf67d7101c: Download complete
+Step #1 - "Build": e3e428093f5e: Verifying Checksum
+Step #1 - "Build": e3e428093f5e: Download complete
+Step #1 - "Build": 40748add9f4f: Verifying Checksum
+Step #1 - "Build": 40748add9f4f: Download complete
+Step #1 - "Build": 40748add9f4f: Pull complete
+Step #1 - "Build": 30cf67d7101c: Pull complete
+Step #1 - "Build": e3e428093f5e: Pull complete
+Step #1 - "Build": 286d8c291daa: Pull complete
+Step #1 - "Build": Digest: sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Step #1 - "Build": Status: Downloaded newer image for python:3.12-slim
+Step #1 - "Build":  ---> d497f3e5689c
+Step #1 - "Build": Step 2/12 : ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     PIP_NO_CACHE_DIR=1     DJANGO_DEBUG=0     DJANGO_ALLOWED_HOSTS=.run.app,localhost,127.0.0.1     ROOFIQ_CACHE_DIR=/tmp/roofiq-cache     PORT=8080
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> a5cc4aa92ffe
+Step #1 - "Build": Step 3/12 : WORKDIR /app
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> 063305c85dde
+Step #1 - "Build": Step 4/12 : COPY requirements.txt .
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> 83ad22337cbc
+Step #1 - "Build": Step 5/12 : RUN pip install --upgrade pip && pip install -r requirements.txt
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> 12fb1d9c89f5
+Step #1 - "Build": Step 6/12 : COPY . .
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> d7fa38c6cdba
+Step #1 - "Build": Step 7/12 : RUN DJANGO_SECRET_KEY=build-only-collectstatic python manage.py collectstatic --noinput
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> e6a68ff0c002
+Step #1 - "Build": Step 8/12 : RUN useradd --create-home --uid 1000 roofiq && chown -R roofiq /app
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> d21e114d7dda
+Step #1 - "Build": Step 9/12 : USER roofiq
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> 62884f632114
+Step #1 - "Build": Step 10/12 : EXPOSE 8080
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> e83d3d79b074
+Step #1 - "Build": Step 11/12 : ENV WEB_CONCURRENCY=1 GUNICORN_THREADS=8
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> dd7e953e739e
+Step #1 - "Build": Step 12/12 : CMD python manage.py migrate --noinput &&     exec gunicorn roofiq.wsgi:application       --bind 0.0.0.0:${PORT}       --workers ${WEB_CONCURRENCY} --threads ${GUNICORN_THREADS}       --timeout 120       --access-logfile - --error-logfile -
+Step #1 - "Build":  ---> Using cache
+Step #1 - "Build":  ---> 05606d8dc82a
+Step #1 - "Build": Successfully built 05606d8dc82a
+Step #1 - "Build": Successfully tagged europe-central2-docker.pkg.dev/flightstorage-447416/cloud-run-source-deploy/mfadr-roofiq/roof-iq:3479b092b53405513b64f97283ef5606594f81a9
+Step #1 - "Build": Successfully tagged europe-central2-docker.pkg.dev/flightstorage-447416/cloud-run-source-deploy/mfadr-roofiq/roof-iq:latest
+Finished Step #1 - "Build"
+Starting Step #2 - "Push"
+Step #2 - "Push": Already have image (with digest): gcr.io/cloud-builders/docker
+Step #2 - "Push": The push refers to repository [europe-central2-docker.pkg.dev/flightstorage-447416/cloud-run-source-deploy/mfadr-roofiq/roof-iq]
+Step #2 - "Push": 1ba6890919da: Preparing
+Step #2 - "Push": e16dabdc6a91: Preparing
+Step #2 - "Push": ef4d17bc366a: Preparing
+Step #2 - "Push": 88dc569abb70: Preparing
+Step #2 - "Push": d9a393f38a3a: Preparing
+Step #2 - "Push": 9722fc2105ef: Preparing
+Step #2 - "Push": 7283aa262939: Preparing
+Step #2 - "Push": e1beed03d15a: Preparing
+Step #2 - "Push": dc8af65e94dc: Preparing
+Step #2 - "Push": 54ae9782e24f: Preparing
+Step #2 - "Push": dc8af65e94dc: Layer already exists
+Step #2 - "Push": d9a393f38a3a: Layer already exists
+Step #2 - "Push": 9722fc2105ef: Layer already exists
+Step #2 - "Push": 1ba6890919da: Layer already exists
+Step #2 - "Push": 7283aa262939: Layer already exists
+Step #2 - "Push": 88dc569abb70: Layer already exists
+Step #2 - "Push": ef4d17bc366a: Layer already exists
+Step #2 - "Push": 54ae9782e24f: Layer already exists
+Step #2 - "Push": e16dabdc6a91: Layer already exists
+Step #2 - "Push": e1beed03d15a: Layer already exists
+Step #2 - "Push": 3479b092b53405513b64f97283ef5606594f81a9: digest: sha256:8d44c1043ddfab60b519f5ceb131188bcd28f006328bddc5069b280ff1eb7b5f size: 2418
+Step #2 - "Push": 1ba6890919da: Preparing
+Step #2 - "Push": e16dabdc6a91: Preparing
+Step #2 - "Push": ef4d17bc366a: Preparing
+Step #2 - "Push": 88dc569abb70: Preparing
+Step #2 - "Push": d9a393f38a3a: Preparing
+Step #2 - "Push": 9722fc2105ef: Preparing
+Step #2 - "Push": 7283aa262939: Preparing
+Step #2 - "Push": e1beed03d15a: Preparing
+Step #2 - "Push": dc8af65e94dc: Preparing
+Step #2 - "Push": 54ae9782e24f: Preparing
+Step #2 - "Push": 1ba6890919da: Layer already exists
+Step #2 - "Push": e16dabdc6a91: Layer already exists
+Step #2 - "Push": ef4d17bc366a: Layer already exists
+Step #2 - "Push": 88dc569abb70: Layer already exists
+Step #2 - "Push": d9a393f38a3a: Layer already exists
+Step #2 - "Push": 9722fc2105ef: Layer already exists
+Step #2 - "Push": 7283aa262939: Layer already exists
+Step #2 - "Push": e1beed03d15a: Layer already exists
+Step #2 - "Push": dc8af65e94dc: Layer already exists
+Step #2 - "Push": 54ae9782e24f: Layer already exists
+Step #2 - "Push": latest: digest: sha256:8d44c1043ddfab60b519f5ceb131188bcd28f006328bddc5069b280ff1eb7b5f size: 2418
+Finished Step #2 - "Push"
+Starting Step #3 - "Deploy"
+Step #3 - "Deploy": Pulling image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+Step #3 - "Deploy": slim: Pulling from google.com/cloudsdktool/cloud-sdk
+Step #3 - "Deploy": 715ca34210ef: Pulling fs layer
+Step #3 - "Deploy": f6f69a0067b4: Pulling fs layer
+Step #3 - "Deploy": f96db46ac3d7: Pulling fs layer
+Step #3 - "Deploy": c25d4427fd16: Pulling fs layer
+Step #3 - "Deploy": 3c7e4dcb0b29: Pulling fs layer
+Step #3 - "Deploy": f96db46ac3d7: Verifying Checksum
+Step #3 - "Deploy": f96db46ac3d7: Download complete
+Step #3 - "Deploy": 3c7e4dcb0b29: Verifying Checksum
+Step #3 - "Deploy": 3c7e4dcb0b29: Download complete
+Step #3 - "Deploy": f6f69a0067b4: Verifying Checksum
+Step #3 - "Deploy": f6f69a0067b4: Download complete
+Step #3 - "Deploy": 715ca34210ef: Verifying Checksum
+Step #3 - "Deploy": 715ca34210ef: Download complete
+Step #3 - "Deploy": 715ca34210ef: Pull complete
+Step #3 - "Deploy": f6f69a0067b4: Pull complete
+Step #3 - "Deploy": f96db46ac3d7: Pull complete
+Step #3 - "Deploy": c25d4427fd16: Verifying Checksum
+Step #3 - "Deploy": c25d4427fd16: Download complete
+Step #3 - "Deploy": c25d4427fd16: Pull complete
+Step #3 - "Deploy": 3c7e4dcb0b29: Pull complete
+Step #3 - "Deploy": Digest: sha256:58661d3e1ea51bdf05fb4cb536467f186dd14304eb128ea0a2184653b2dce548
+Step #3 - "Deploy": Status: Downloaded newer image for gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+Step #3 - "Deploy": gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+Step #3 - "Deploy": Deploying...
+Step #3 - "Deploy": Creating Revision............................................................................................failed
+Step #3 - "Deploy": Deployment failed
+Step #3 - "Deploy": ERROR: (gcloud.run.services.update) The user-provided container failed to start and listen on the port defined provided by the PORT=8080 environment variable within the allocated timeout. This can happen when the container port is misconfigured or if the timeout is too short. The health check timeout can be extended. Logs for this revision might contain more information.
+Step #3 - "Deploy": 
+Step #3 - "Deploy": Logs URL: https://console.cloud.google.com/logs/viewer?project=flightstorage-447416&resource=cloud_run_revision/service_name/roof-iq/revision_name/roof-iq-00006-v2p&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22roof-iq%22%0Aresource.labels.revision_name%3D%22roof-iq-00006-v2p%22 
+Step #3 - "Deploy": For more troubleshooting guidance, see https://docs.cloud.google.com/run/docs/troubleshooting#container-failed-to-start
+Finished Step #3 - "Deploy"
+ERROR
+ERROR: build step 3 "gcr.io/google.com/cloudsdktool/cloud-sdk:slim" failed: step exited with non-zero status: 1
+

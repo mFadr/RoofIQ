@@ -20,19 +20,20 @@ COPY . .
 # Static files are collected at build time (a throw-away key is enough for this step)
 RUN DJANGO_SECRET_KEY=build-only-collectstatic python manage.py collectstatic --noinput
 
+# Fail the BUILD (visible in the Cloud Build log) instead of the container start if any
+# module cannot be imported; `check` loads the URLconf and therefore every view/service.
+RUN python -c "import numpy, scipy, rasterio, shapely, pyproj, reportlab; print('native libs OK')" && \
+    (python -c "import cv2; print('OpenCV', cv2.__version__)" || echo "OpenCV unavailable - SciPy fallback will be used") && \
+    DJANGO_SECRET_KEY=build-only-check python manage.py check
+
 RUN useradd --create-home --uid 1000 roofiq && chown -R roofiq /app
 USER roofiq
 
 EXPOSE 8080
 
-# SQLite (default) lives inside the container -> migrate on every start.
-# With DATABASE_ENGINE=postgresql the migrate is idempotent and fast.
-# One worker by default: each worker loads numpy/scipy/rasterio/OpenCV (~250 MB);
+# Gunicorn binds $PORT first, then runs migrations (see gunicorn.conf.py) so the
+# Cloud Run startup probe passes even when migrations are slow or fail (errors are logged).
+# One worker by default: each worker loads numpy/scipy/rasterio (~250 MB);
 # raise WEB_CONCURRENCY only together with the Cloud Run memory limit.
 ENV WEB_CONCURRENCY=1 GUNICORN_THREADS=8
-CMD python manage.py migrate --noinput && \
-    exec gunicorn roofiq.wsgi:application \
-      --bind 0.0.0.0:${PORT} \
-      --workers ${WEB_CONCURRENCY} --threads ${GUNICORN_THREADS} \
-      --timeout 120 \
-      --access-logfile - --error-logfile -
+CMD ["gunicorn", "-c", "gunicorn.conf.py", "roofiq.wsgi:application"]

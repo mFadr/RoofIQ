@@ -14,7 +14,6 @@ Algorithm (classical computer vision on the elevation raster):
 import logging
 import math
 
-import cv2
 import numpy as np
 from rasterio import features
 from scipy import ndimage
@@ -22,6 +21,22 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 log = logging.getLogger("roofiq.segmentation")
+
+try:  # OpenCV is optional – if its native libraries are missing, SciPy morphology is used
+    import cv2
+except ImportError as exc:  # pragma: no cover - depends on the runtime image
+    cv2 = None
+    log.warning("OpenCV not available (%s) – using SciPy morphology", exc)
+
+_DISK3 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], dtype=bool)
+
+
+def _open(mask):
+    """Morphological opening with a 3×3 elliptical (cross) kernel."""
+    if cv2 is not None:
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+        return cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN, kernel).astype(bool)
+    return ndimage.binary_opening(mask, structure=_DISK3)
 
 SECTORS = ["S", "SV", "V", "JV", "J", "JZ", "Z", "SZ"]
 SECTOR_NAMES = {
@@ -108,13 +123,11 @@ def segment_roof(dsm_raster, footprint, flat_max_slope=10.0, min_area_m2=4.0):
     cls = _mode_filter(cls, valid, 9, size=5)
 
     # Morphological opening per class to remove thin noise strands
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     opened = np.zeros_like(cls)
     for c in range(1, 10):
-        m = (cls == c).astype(np.uint8)
+        m = cls == c
         if m.any():
-            m = cv2.morphologyEx(m, cv2.MORPH_OPEN, kernel)
-            opened[m.astype(bool)] = c
+            opened[_open(m)] = c
     cls = opened
 
     # Connected components
