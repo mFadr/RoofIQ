@@ -27,9 +27,12 @@ EXPOSE 8080
 
 # SQLite (default) lives inside the container -> migrate on every start.
 # With DATABASE_ENGINE=postgresql the migrate is idempotent and fast.
+# One worker by default: each worker loads numpy/scipy/rasterio/OpenCV (~250 MB);
+# raise WEB_CONCURRENCY only together with the Cloud Run memory limit.
+ENV WEB_CONCURRENCY=1 GUNICORN_THREADS=8
 CMD python manage.py migrate --noinput && \
     exec gunicorn roofiq.wsgi:application \
       --bind 0.0.0.0:${PORT} \
-      --workers 2 --threads 4 \
+      --workers ${WEB_CONCURRENCY} --threads ${GUNICORN_THREADS} \
       --timeout 120 \
-      --access-logfile -
+      --access-logfile - --error-logfile -

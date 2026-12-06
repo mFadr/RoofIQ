@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 
-from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,11 +20,19 @@ def env_bool(name, default=False):
 
 
 DEBUG = env_bool("DJANGO_DEBUG", True)
-SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-insecure-key-change-me" if DEBUG else None)
+SECRET_KEY = env("DJANGO_SECRET_KEY") or ("dev-insecure-key-change-me" if DEBUG else "")
 if not SECRET_KEY:
-    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG=0")
+    # Never fall back to a known key in production. A random per-process key keeps the container
+    # bootable (e.g. first Cloud Run deploy), but sessions/logins are lost on every restart and do
+    # not work across instances – set DJANGO_SECRET_KEY (Secret Manager) for real use.
+    import secrets
+    import sys
+
+    SECRET_KEY = secrets.token_urlsafe(64)
+    print("WARNING: DJANGO_SECRET_KEY is not set – using a random temporary key. "
+          "Set DJANGO_SECRET_KEY in the service configuration.", file=sys.stderr)
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if h.strip()]
-# e.g. https://roofiq-xyz-ew.a.run.app (comma separated) – needed for POST forms behind HTTPS
+# Only needed for custom domains / cross-origin forms; same-origin HTTPS POSTs on *.run.app work without it
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 if not DEBUG:
