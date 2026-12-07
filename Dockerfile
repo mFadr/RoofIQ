@@ -30,7 +30,10 @@ RUN python -c "import numpy, scipy, rasterio, shapely, pyproj, reportlab; print(
     (python -c "import cv2; print('OpenCV', cv2.__version__)" || echo "OpenCV unavailable - SciPy fallback will be used") && \
     DJANGO_SECRET_KEY=build-only-check python manage.py check
 
-RUN useradd --create-home --uid 1000 roofiq && chown -R roofiq /app
+# The build steps above run as root and may create the cache dir; the app runs as `roofiq`
+# and must be able to write it (DRF throttling + geodata cache), otherwise every API call is a 500.
+RUN useradd --create-home --uid 1000 roofiq && chown -R roofiq /app \
+    && mkdir -p "$ROOFIQ_CACHE_DIR" && chown -R roofiq "$ROOFIQ_CACHE_DIR"
 USER roofiq
 
 EXPOSE 8080

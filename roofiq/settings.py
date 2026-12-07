@@ -156,6 +156,8 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simple"}},
     "loggers": {
         "roofiq": {"handlers": ["console"], "level": env("ROOFIQ_LOG_LEVEL", "INFO"), "propagate": False},
+        # Unhandled exceptions (HTTP 500) with traceback – visible in the container logs
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
     },
 }
 

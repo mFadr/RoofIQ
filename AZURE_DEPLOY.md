@@ -161,7 +161,7 @@ az postgres flexible-server create `
 `--public-access 0.0.0.0` allows connections from Azure services (including Container Apps) only.
 
 ```powershell
-az postgres flexible-server db create --resource-group $RG --server-name $PG --database-name roofiq
+az postgres flexible-server db create --resource-group $RG --server-name $PG --name roofiq
 ```
 
 > Just want to try it quickly? You can skip this step and leave out all `DATABASE_*` variables in step 7 –
@@ -272,21 +272,69 @@ Migrations run automatically when the new revision starts.
 
 ---
 
-## 11. Custom domain (optional)
+## 11. Custom domain (optional, e.g. a domain from WEDOS)
+
+Container Apps does not give the app its own IP address. Use a **CNAME** for `www`, and an **A** record to
+the environment's IP only for the bare domain (`example.cz`). Azure also needs a **TXT** record `asuid`
+to prove you own the domain. HTTPS certificates are free (managed by Azure).
+
+### 11a. Get the values from Azure
 
 ```powershell
-az containerapp hostname add --hostname www.example.cz --name $APP --resource-group $RG
+$DOMAIN = "example.cz"     # your domain, without www
 ```
 
 ```powershell
-az containerapp hostname bind --hostname www.example.cz --name $APP --resource-group $RG --environment $ENVNAME --validation-method CNAME
+"FQDN      = $(az containerapp show --name $APP --resource-group $RG --query properties.configuration.ingress.fqdn -o tsv)"; "IP        = $(az containerapp env show --name $ENVNAME --resource-group $RG --query properties.staticIp -o tsv)"; "VERIFY_ID = $(az containerapp show --name $APP --resource-group $RG --query properties.customDomainVerificationId -o tsv)"
 ```
 
-Follow the DNS records the commands print (CNAME + TXT `asuid`). Then add the domain to Django:
+### 11b. Add DNS records at WEDOS
+
+client.wedos.com → **Domény** (Domains) → your domain → **DNS záznamy** (DNS records). The domain must use
+WEDOS name servers (default for domains bought there). Delete existing `A` / `AAAA` records for the bare
+domain and `www` (WEDOS parking), then add:
+
+| Name (Název) | Type | Data (Hodnota) |
+|---|---|---|
+| `www` | CNAME | FQDN from 11a, e.g. `roofiq.xxxx.belgiumcentral.azurecontainerapps.io` |
+| `asuid.www` | TXT | VERIFY_ID |
+| *(empty – bare domain)* | A | IP from 11a |
+| `asuid` | TXT | VERIFY_ID |
+
+Save and **apply / confirm the changes** (WEDOS applies DNS changes only after confirmation). It usually
+takes 5–30 minutes. Check:
 
 ```powershell
-az containerapp update --name $APP --resource-group $RG --set-env-vars "DJANGO_ALLOWED_HOSTS=.azurecontainerapps.io,www.example.cz" "DJANGO_CSRF_TRUSTED_ORIGINS=https://www.example.cz"
+Resolve-DnsName "www.$DOMAIN" -Type CNAME; Resolve-DnsName $DOMAIN -Type A; Resolve-DnsName "asuid.$DOMAIN" -Type TXT
 ```
+
+### 11c. Bind the domains in Azure (with free certificates)
+
+```powershell
+az containerapp hostname add --hostname "www.$DOMAIN" --name $APP --resource-group $RG
+```
+
+```powershell
+az containerapp hostname bind --hostname "www.$DOMAIN" --name $APP --resource-group $RG --environment $ENVNAME --validation-method CNAME
+```
+
+```powershell
+az containerapp hostname add --hostname $DOMAIN --name $APP --resource-group $RG
+```
+
+```powershell
+az containerapp hostname bind --hostname $DOMAIN --name $APP --resource-group $RG --environment $ENVNAME --validation-method HTTP
+```
+
+Issuing each certificate takes a few minutes.
+
+### 11d. Allow the domain in Django
+
+```powershell
+az containerapp update --name $APP --resource-group $RG --set-env-vars "DJANGO_ALLOWED_HOSTS=.azurecontainerapps.io,$DOMAIN,www.$DOMAIN" "DJANGO_CSRF_TRUSTED_ORIGINS=https://$DOMAIN,https://www.$DOMAIN"
+```
+
+Open `https://www.<your domain>/`.
 
 ---
 
@@ -298,6 +346,7 @@ az containerapp update --name $APP --resource-group $RG --set-env-vars "DJANGO_A
 | `CSRF verification failed` on login/forms | custom domain missing in `DJANGO_CSRF_TRUSTED_ORIGINS` |
 | Logged out after a while / login does not stick | `DJANGO_SECRET_KEY` not set (log shows `WARNING: DJANGO_SECRET_KEY is not set`) |
 | `MIGRATIONS FAILED` in log, DB pages error | wrong `DATABASE_*` values, or firewall: re-run step 5 with `--public-access 0.0.0.0` / `az postgres flexible-server firewall-rule create ... --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0` |
+| `SkuNotAvailable` when creating PostgreSQL | that size has no free capacity for your subscription in the region – set `$LOCATION` to another allowed region (e.g. `swedencentral`) for steps 5–7, or use `--sku-name Standard_B2s` |
 | Container restarts, `OOMKilled` | raise memory (`az containerapp update --cpu 2.0 --memory 4.0Gi`) or keep `WEB_CONCURRENCY=1` |
 | Image pull fails / `MANIFEST_UNKNOWN` | the GitHub workflow has not finished (or failed) – check GitHub → Actions, and `az acr repository show-tags --name $ACR --repository roofiq` |
 | GitHub Actions: `unauthorized` at login | wrong `ACR_*` secret names or values (step 4a) |
