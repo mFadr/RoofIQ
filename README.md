@@ -2,7 +2,7 @@
 
 Webová aplikace (postavená na frameworku Django), která pro libovolnou budovu v ČR najde půdorys v registru **RÚIAN**, z digitálního modelu povrchu **DMP OK** (ČÚZK) rozpozná jednotlivé střešní plochy, spočítá jejich sklon, orientaci a zastínění, navrhne optimální rozmístění solárních panelů a pomocí nástroje **PVGIS** (EK, JRC) odhadne instalovaný výkon a roční výrobu elektřiny.
 
-🌐 **Živá aplikace:** [Spustit RoofIQ online](https://roofiq.icymushroom-d4c91f72.belgiumcentral.azurecontainerapps.io/)
+🌐 **Živá aplikace:** [Spustit RoofIQ online](https://roof-iq.eu/)
 
 > ⚠️ **Upozornění:** Výsledky jsou pouze **orientační** (jedná se o modelový výpočet z veřejných dat) a nenahrazují odborný technický posudek ani projektovou dokumentaci.
 
